@@ -1,0 +1,20 @@
+{
+  "name": "星愿圣诞树 · NOËL 2026",
+  "short_name": "星愿圣诞树",
+  "description": "把心愿，挂上圣诞树。一棵可以旋转、许愿、绽放烟花的 3D 粒子圣诞树。",
+  "lang": "zh-CN",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#041011",
+  "theme_color": "#041011",
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

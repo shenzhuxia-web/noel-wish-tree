@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#041011" />
+    <meta name="color-scheme" content="dark" />
+    <meta
+      name="description"
+      content="星愿圣诞树：一棵可以拖动旋转、轻点彩球、许下心愿并绽放烟花的 3D 粒子圣诞树。"
+    />
+    <meta property="og:title" content="星愿圣诞树 · NOËL 2026" />
+    <meta property="og:description" content="把心愿，挂上圣诞树。拖动旋转、轻点彩球，让愿望化作一颗绕树而行的星。" />
+    <meta property="og:type" content="website" />
+    <title>星愿圣诞树 · NOËL 2026</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+  </head>
+  <body>
+    <div id="app" class="app">
+      <!-- ── atmospheric backdrop ─────────────────────────────── -->
+      <div class="backdrop" aria-hidden="true">
+        <div class="backdrop__sky"></div>
+        <div class="backdrop__aurora backdrop__aurora--one"></div>
+        <div class="backdrop__aurora backdrop__aurora--two"></div>
+        <div class="backdrop__aurora backdrop__aurora--three"></div>
+        <div class="backdrop__star backdrop__star--one"></div>
+        <div class="backdrop__star backdrop__star--two"></div>
+        <div class="backdrop__vignette"></div>
+        <div class="backdrop__grain"></div>
+      </div>
+
+      <!-- ── WebGL stage ──────────────────────────────────────── -->
+      <div class="stage" id="stage">
+        <canvas
+          id="scene"
+          class="stage__canvas"
+          role="img"
+          aria-label="一棵由光点、彩球和初雪构成的 3D 圣诞树。轻点彩球会响起铃音，轻点树身会荡开一圈光波，轻点树顶星会绽放烟花。"
+        ></canvas>
+
+        <div class="fallback" id="fallback" hidden>
+          <svg viewBox="0 0 320 400" role="img" aria-label="静态的圣诞树插画">
+            <defs>
+              <radialGradient id="fbGlow" cx="50%" cy="45%" r="55%">
+                <stop offset="0%" stop-color="#2fae8f" stop-opacity=".42" />
+                <stop offset="55%" stop-color="#11433e" stop-opacity=".18" />
+                <stop offset="100%" stop-color="#061516" stop-opacity="0" />
+              </radialGradient>
+              <linearGradient id="fbTree" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#1e8d6d" />
+                <stop offset="55%" stop-color="#0d5843" />
+                <stop offset="100%" stop-color="#062e25" />
+              </linearGradient>
+              <linearGradient id="fbGold" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#fff3cf" />
+                <stop offset="55%" stop-color="#ffd27a" />
+                <stop offset="100%" stop-color="#d9983d" />
+              </linearGradient>
+              <filter id="fbBlur" x="-60%" y="-60%" width="220%" height="220%">
+                <feGaussianBlur stdDeviation="7" />
+              </filter>
+            </defs>
+            <ellipse cx="160" cy="190" rx="150" ry="180" fill="url(#fbGlow)" />
+            <ellipse cx="160" cy="356" rx="96" ry="16" fill="#f2bf6b" opacity=".16" filter="url(#fbBlur)" />
+            <path
+              d="M160 74 C168 112 186 130 214 140 C184 150 168 168 160 210 C152 168 136 150 106 140 C134 130 152 112 160 74 Z"
+              fill="url(#fbGold)"
+              opacity=".92"
+              filter="url(#fbBlur)"
+            />
+            <polygon
+              points="160,42 172,82 214,88 182,112 190,152 160,132 130,152 138,112 106,88 148,82"
+              fill="url(#fbGold)"
+            />
+            <path d="M160 132 L214 232 H106 Z" fill="url(#fbTree)" />
+            <path d="M160 190 L240 298 H80 Z" fill="url(#fbTree)" />
+            <path d="M160 250 L266 350 H54 Z" fill="#0a4636" />
+            <path
+              d="M118 215 C146 236 176 208 204 236 C214 246 202 266 180 256 C154 244 140 270 108 262"
+              fill="none"
+              stroke="url(#fbGold)"
+              stroke-width="3.4"
+              stroke-linecap="round"
+              stroke-dasharray="1 10"
+              opacity=".9"
+            />
+            <g fill="#ffd27a">
+              <circle cx="138" cy="176" r="5" />
+              <circle cx="188" cy="206" r="6" fill="#ff5d76" />
+              <circle cx="118" cy="252" r="6" fill="#fff1d0" />
+              <circle cx="206" cy="276" r="6" />
+              <circle cx="156" cy="306" r="5.5" fill="#7fe8bd" />
+              <circle cx="104" cy="320" r="5" fill="#ff8fae" />
+              <circle cx="228" cy="326" r="4.5" />
+            </g>
+            <g fill="#fff6df" opacity=".86">
+              <circle cx="66" cy="114" r="2" />
+              <circle cx="252" cy="142" r="2.4" />
+              <circle cx="40" cy="198" r="1.6" />
+              <circle cx="280" cy="228" r="2" />
+              <circle cx="88" cy="62" r="1.6" />
+              <circle cx="236" cy="76" r="1.8" />
+            </g>
+            <rect x="152" y="344" width="16" height="26" rx="4" fill="#4a2f1c" />
+          </svg>
+          <p>当前浏览器未能开启 WebGL 3D 效果，<br />但这棵圣诞树的光依然为你亮着 ✦</p>
+        </div>
+      </div>
+
+      <!-- ── interface overlay ────────────────────────────────── -->
+      <div class="ui">
+        <header class="topbar">
+          <a class="brand" href="./" aria-label="星愿圣诞树 首页">
+            <span class="brand__mark" aria-hidden="true">
+              <svg viewBox="0 0 40 40" fill="none">
+                <circle cx="20" cy="20" r="18.25" stroke="currentColor" stroke-opacity=".38" />
+                <path
+                  d="M20 7.2c1.15 6.3 4.5 9.65 10.8 10.8-6.3 1.15-9.65 4.5-10.8 10.8-1.15-6.3-4.5-9.65-10.8-10.8 6.3-1.15 9.65-4.5 10.8-10.8Z"
+                  fill="currentColor"
+                />
+                <circle cx="29.4" cy="10.6" r="1.35" fill="currentColor" />
+              </svg>
+            </span>
+            <span class="brand__text">
+              <span class="brand__name">NOËL</span>
+              <span class="brand__cn">星愿圣诞树</span>
+            </span>
+          </a>
+
+          <div class="topbar__right">
+            <div class="wish-count" id="wishCounter" title="已挂上圣诞树的心愿">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M12 2.6c.85 5.5 3.95 8.6 9.4 9.4-5.45.85-8.55 3.95-9.4 9.4-.85-5.45-3.95-8.55-9.4-9.4 5.45-.8 8.55-3.9 9.4-9.4Z"
+                  fill="currentColor"
+                />
+              </svg>
+              <span class="wish-count__label">心愿</span>
+              <strong id="wishCount" aria-live="polite">0</strong>
+            </div>
+
+            <button
+              class="icon-btn"
+              id="soundToggle"
+              type="button"
+              aria-pressed="false"
+              aria-label="开启背景音乐"
+              title="开启背景音乐"
+            >
+              <svg class="icon icon--sound-on" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 9.6h3.1L12 5.7v12.6l-4.9-3.9H4z" />
+                <path d="M15.4 9.2a4.2 4.2 0 0 1 0 5.6" />
+                <path d="M18 6.6a8 8 0 0 1 0 10.8" />
+              </svg>
+              <svg class="icon icon--sound-off" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 9.6h3.1L12 5.7v12.6l-4.9-3.9H4z" />
+                <path d="M16 9.6l5 4.8M21 9.6l-5 4.8" />
+              </svg>
+            </button>
+
+            <button
+              class="icon-btn"
+              id="fullscreenToggle"
+              type="button"
+              aria-label="进入全屏"
+              title="全屏"
+            >
+              <svg class="icon icon--full-enter" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M9 4H4v5M15 4h5v5M20 15v5h-5M4 15v5h5" />
+              </svg>
+              <svg class="icon icon--full-exit" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 9h5V4M20 9h-5V4M15 20v-5h5M9 20v-5H4" />
+              </svg>
+            </button>
+          </div>
+        </header>
+
+        <section class="intro" aria-labelledby="hero-title">
+          <p class="eyebrow">
+            <span class="eyebrow__line" aria-hidden="true"></span>
+            <span>A WISH UNDER EVERY LIGHT</span>
+          </p>
+          <h1 class="headline" id="hero-title">
+            把心愿，<br /><span class="headline__gold">挂上圣诞树。</span>
+          </h1>
+          <p class="lede">
+            今夜，整棵树的光都为你亮起。<br />
+            拖动旋转，轻点彩球，让藏在心底的愿望，<br />
+            化作一颗绕树而行的星。
+          </p>
+          <div class="wish-note" id="wishNote" hidden>
+            <span class="wish-note__star" aria-hidden="true">✦</span>
+            <p id="wishNoteText"></p>
+          </div>
+        </section>
+
+        <div class="actions" role="group" aria-label="圣诞树互动">
+          <div class="actions__buttons">
+            <button class="btn btn--primary" id="wishBtn" type="button">
+              <span class="btn__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path
+                    d="M12 2.8c.85 5.4 3.9 8.45 9.3 9.3-5.4.85-8.45 3.9-9.3 9.3-.85-5.4-3.9-8.45-9.3-9.3 5.4-.85 8.45-3.9 9.3-9.3Z"
+                    fill="currentColor"
+                  />
+                  <path d="M19.2 16.4v4.2M17.1 18.5h4.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                </svg>
+              </span>
+              <span>点亮心愿</span>
+            </button>
+
+            <button class="btn btn--ghost" id="finaleBtn" type="button">
+              <span class="btn__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <circle cx="12" cy="12" r="1.9" fill="currentColor" />
+                  <path
+                    d="M12 3v4.4M12 16.6V21M3 12h4.4M16.6 12H21M5.6 5.6l3.1 3.1M15.3 15.3l3.1 3.1M18.4 5.6l-3.1 3.1M8.7 15.3l-3.1 3.1"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                    stroke-linecap="round"
+                  />
+                </svg>
+              </span>
+              <span>星愿烟花</span>
+            </button>
+          </div>
+
+          <p class="hint hint--desktop">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="7" y="3" width="10" height="18" rx="5" />
+              <path d="M12 7v4" />
+            </svg>
+            拖动旋转 · 滚轮缩放 · 点击彩球或树顶星
+          </p>
+          <p class="hint hint--mobile">单指旋转 · 双指缩放 · 轻点彩球与树顶星</p>
+        </div>
+
+        <div class="side-note" aria-hidden="true">
+          <span>MERRY CHRISTMAS</span>
+          <i></i>
+          <span>2026</span>
+        </div>
+      </div>
+
+      <!-- ── wish dialog ──────────────────────────────────────── -->
+      <dialog class="wish-dialog" id="wishDialog" aria-labelledby="wishDialogTitle">
+        <form class="wish-form" id="wishForm" novalidate>
+          <button class="wish-dialog__close" id="wishClose" type="button" aria-label="关闭许愿窗口">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+            </svg>
+          </button>
+          <div class="wish-dialog__glow" aria-hidden="true"></div>
+
+          <p class="eyebrow eyebrow--center">MAKE A WISH</p>
+          <h2 id="wishDialogTitle">写下你的圣诞心愿</h2>
+          <p class="wish-dialog__sub">它会化作一颗小星灯，绕着圣诞树缓缓升起。</p>
+
+          <div class="field">
+            <label for="wishName">怎么称呼你 <span>选填</span></label>
+            <input
+              id="wishName"
+              name="name"
+              type="text"
+              maxlength="12"
+              autocomplete="nickname"
+              placeholder="留空也没关系"
+            />
+          </div>
+
+          <div class="field">
+            <div class="field__head">
+              <label for="wishText">你的心愿</label>
+              <span class="char-count" id="wishCharCount" aria-hidden="true">0 / 48</span>
+            </div>
+            <textarea
+              id="wishText"
+              name="wish"
+              rows="3"
+              maxlength="48"
+              placeholder="愿新的一年，想念的人都在身边……"
+              required
+              aria-describedby="wishError"
+            ></textarea>
+            <p class="field__error" id="wishError" role="alert" hidden>
+              写下一句心愿吧，哪怕只有几个字。
+            </p>
+          </div>
+
+          <fieldset class="swatches">
+            <legend>星灯颜色</legend>
+            <div class="swatches__row">
+              <label class="swatch">
+                <input type="radio" name="color" value="gold" checked />
+                <span class="swatch__pill"
+                  ><span class="swatch__dot swatch__dot--gold" aria-hidden="true"></span>鎏金</span
+                >
+              </label>
+              <label class="swatch">
+                <input type="radio" name="color" value="rose" />
+                <span class="swatch__pill"
+                  ><span class="swatch__dot swatch__dot--rose" aria-hidden="true"></span>绯粉</span
+                >
+              </label>
+              <label class="swatch">
+                <input type="radio" name="color" value="ice" />
+                <span class="swatch__pill"
+                  ><span class="swatch__dot swatch__dot--ice" aria-hidden="true"></span>冰蓝</span
+                >
+              </label>
+              <label class="swatch">
+                <input type="radio" name="color" value="mint" />
+                <span class="swatch__pill"
+                  ><span class="swatch__dot swatch__dot--mint" aria-hidden="true"></span>松绿</span
+                >
+              </label>
+            </div>
+          </fieldset>
+
+          <button class="btn btn--primary btn--block" id="wishSubmit" type="submit">
+            <span class="btn__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path
+                  d="M12 2.8c.85 5.4 3.9 8.45 9.3 9.3-5.4.85-8.45 3.9-9.3 9.3-.85-5.4-3.9-8.45-9.3-9.3 5.4-.85 8.45-3.9 9.3-9.3Z"
+                  fill="currentColor"
+                />
+              </svg>
+            </span>
+            <span>挂上圣诞树</span>
+          </button>
+
+          <p class="wish-dialog__privacy">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <rect x="5" y="10.5" width="14" height="10" rx="3" stroke="currentColor" stroke-width="1.7" />
+              <path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+            </svg>
+            心愿只保存在这台设备上
+          </p>
+        </form>
+      </dialog>
+
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+      <!-- ── opening veil ─────────────────────────────────────── -->
+      <div class="loader" id="loader" aria-hidden="true">
+        <div class="loader__mark">
+          <svg viewBox="0 0 64 64" fill="none">
+            <path
+              d="M32 5.5c2 13.2 8.8 20 22 22-13.2 2-20 8.8-22 22-2-13.2-8.8-20-22-22 13.2-2 20-8.8 22-22Z"
+              fill="currentColor"
+            />
+            <circle cx="49.5" cy="12.5" r="2.2" fill="currentColor" />
+          </svg>
+        </div>
+        <p class="loader__brand">NOËL</p>
+        <p class="loader__text">正在点亮你的圣诞树</p>
+        <div class="loader__bar"><span></span></div>
+      </div>
+
+      <noscript>
+        <div class="noscript">请启用 JavaScript 来点亮这棵圣诞树 ✦</div>
+      </noscript>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
